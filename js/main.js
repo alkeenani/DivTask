@@ -1,8 +1,13 @@
 import { getProfile, fillAvatar } from "./profileData.js";
 
 // ? Get Header Component
-fetch("../components/header.html")
-  .then((res) => res.text())
+//? Pages live in the repo root, so resolve from the page (works under a
+//? subpath like GitHub Pages /DivTask/ too, unlike "../components/...")
+fetch("./components/header.html")
+  .then((res) => {
+    if (!res.ok) throw new Error(`header.html: ${res.status}`);
+    return res.text();
+  })
   .then((data) => {
     document.querySelector("#header").innerHTML = data;
 
@@ -171,10 +176,13 @@ fetch("../components/header.html")
       overlay.classList.add("show");
     });
 
-    //? Close Mobile Sidebar
-    closebar.addEventListener("click", () => {
-      sidebar.classList.remove("open");
-      overlay.classList.remove("show");
+    //? Close Mobile Sidebar (delegated: .close-bar is in the sidebar
+    //? component, which is fetched separately and may load after this)
+    document.addEventListener("click", (e) => {
+      if (e.target.closest(".close-bar")) {
+        sidebar.classList.remove("open");
+        overlay.classList.remove("show");
+      }
     });
 
     //? Close Sidebar When Clicking Overlay
@@ -205,4 +213,7 @@ fetch("../components/header.html")
         });
       }
     });
+  })
+  .catch((error) => {
+    console.log(error);
   });
